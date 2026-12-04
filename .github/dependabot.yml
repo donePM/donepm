@@ -35,3 +35,6 @@ updates:
       # @types/node tracks engines.node (>=22) and the Node versions CI tests, not the latest Node.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # packages/web stays on TypeScript 5: vue-tsc (@volar/typescript) does not support TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]

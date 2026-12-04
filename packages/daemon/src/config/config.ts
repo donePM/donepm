@@ -90,7 +90,16 @@ export const ConfigSchema = z
      */
     connections: ConnectionsSchema.optional(),
     /** Keyed by normalised origin. Replaced as a whole by `PUT /api/settings`; `PUT /api/repos/:id` changes one entry. */
-    sources: z.record(SourceKey, SourceSchema).default({}),
+    sources: z
+      .record(z.string(), SourceSchema)
+      .superRefine((sources, ctx) => {
+        // zod 4 reports a failing record key only as "Invalid key in record": check keys here to keep the message
+        for (const key of Object.keys(sources)) {
+          const r = SourceKey.safeParse(key);
+          if (!r.success) ctx.addIssue({ code: "custom", path: [key], message: r.error.issues[0]?.message ?? "invalid key" });
+        }
+      })
+      .default({}),
     /** Searches of ticket providers and the repositories their tickets go to (issue #139). Replaced as a whole. */
     ticketSources: TicketSourcesSchema.default([]),
     /** WebFetch to these hosts (and their subdomains) is allowed by the daemon, not asked (D31). */

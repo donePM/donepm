@@ -572,7 +572,10 @@ export function buildServer(deps: ServerDeps): FastifyInstance {
     }
     const choice = WorktreeChoiceSchema.safeParse(req.query ?? {});
     if (!choice.success) return reply.code(400).send({ error: "worktrees must be move or leave" });
-    const parsed = ValidConfigSchema.safeParse({ ...deps.getConfig(), ...patch.data });
+    // zod 4 fills the defaults of keys the body left out: keep only the keys it sent.
+    const sent = new Set(Object.keys((req.body ?? {}) as object));
+    const changes = Object.fromEntries(Object.entries(patch.data).filter(([k]) => sent.has(k)));
+    const parsed = ValidConfigSchema.safeParse({ ...deps.getConfig(), ...changes });
     if (!parsed.success) {
       return reply.code(400).send({ error: "invalid settings", issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
     }

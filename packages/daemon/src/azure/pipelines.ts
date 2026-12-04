@@ -30,9 +30,9 @@ const EvaluationsSchema = z.object({
       configuration: z.object({
         isEnabled: z.boolean().nullish(),
         type: z.object({ id: z.string(), displayName: text }),
-        settings: z.record(z.unknown()).nullish(),
+        settings: z.record(z.string(), z.unknown()).nullish(),
       }),
-      context: z.record(z.unknown()).nullish(),
+      context: z.record(z.string(), z.unknown()).nullish(),
     }),
   ),
 });
@@ -122,7 +122,7 @@ export function logTail(body: string, tailLines = LOG_TAIL_LINES): string {
  * retries the failed stages. Never throws.
  */
 export function azurePipelines(transport: AzureTransport, organization: string): CiSource {
-  const get = async <T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, path: string, query?: Record<string, string>): Promise<{ ok: true; value: T } | { ok: false; error: string }> => {
+  const get = async <T>(schema: z.ZodType<T, unknown>, path: string, query?: Record<string, string>): Promise<{ ok: true; value: T } | { ok: false; error: string }> => {
     const r = await transport({ method: "GET", path, ...(query ? { query } : {}) });
     if (!r.ok) return { ok: false, error: r.error };
     const parsed = parseJson(schema, r.body);

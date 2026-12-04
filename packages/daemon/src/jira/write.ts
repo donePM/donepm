@@ -17,7 +17,7 @@ const TransitionsSchema = z.object({
       id: z.string(),
       name: z.string(),
       to: z.object({ name: z.string() }).passthrough(),
-      fields: z.record(z.object({ required: z.boolean().optional(), hasDefaultValue: z.boolean().optional(), name: z.string().optional() }).passthrough()).optional(),
+      fields: z.record(z.string(), z.object({ required: z.boolean().optional(), hasDefaultValue: z.boolean().optional(), name: z.string().optional() }).passthrough()).optional(),
     }).passthrough(),
   ),
 }).passthrough();
