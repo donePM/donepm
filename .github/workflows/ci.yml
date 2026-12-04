@@ -1,14 +1,11 @@
 name: test
-
 on:
   pull_request:
   push:
     branches: [main]
-
 concurrency:
   group: test-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   test:
     name: test (${{ matrix.os }}, node ${{ matrix.node }})
@@ -21,10 +18,10 @@ jobs:
         # node:sqlite needs 22 (the engines floor).
         node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Version from packageManager in package.json.
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -46,3 +43,9 @@ jobs:
           test "$("$dir/donepm-0.0.0/dist/main.js" --version)" = "0.0.0"
           test -f "$dir/donepm-0.0.0/node_modules/@donepm/daemon/playbooks/implement.md"
           test -f "$dir/donepm-0.0.0/node_modules/@donepm/daemon/public/index.html"
+  tests-passed:
+    if: always()
+    needs: ["test"]
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[[ "${{ !contains(needs.*.result, ''failure'') && !contains(needs.*.result, ''cancelled'') && !contains(needs.*.result, ''skipped'') }}" == "true" ]]'
