@@ -55,3 +55,13 @@ jobs:
           git add Formula/donepm.rb
           git commit -m "donepm $VERSION"
           git push
+
+  changelog:
+    needs: release
+    permissions:
+      contents: read
+    uses: rokde/github-repository-defaults/.github/workflows/changelog.yml@e443135be14603c34c0cfaa437948278eb1000ed # main
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      app-private-key: ${{ secrets.DEFAULTS_APP_PRIVATE_KEY }}
